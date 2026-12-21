@@ -15,7 +15,7 @@ Python 3.11 · aiogram 3 · FastAPI · SQLite · Render Web Service.
 1. Открой https://dashboard.render.com/ → New → Blueprint.
 2. Подключи GitHub и выбери fuchdgdudhdhdhdh-ai/vpnrobot.
 3. Render прочитает render.yaml и создаст Web Service.
-4. В Environment добавь BOT_TOKEN, ADMIN_IDS, PUBLIC_BASE_URL, CRYPTOPAY_TOKEN и XROCKET_TOKEN (последние два по необходимости).
+4. В Environment добавь BOT_TOKEN, ADMIN_IDS, PUBLIC_BASE_URL, CRYPTOPAY_TOKEN и XROCKET_TOKEN (последние два по необходимости; для xRocket также задай TON_RUB_RATE и/или USDT_RUB_RATE (курс в RUB за 1 монету)).
 5. Нажми Deploy и проверь https://ИМЯ.onrender.com/health.
 6. В @BotFather настрой Mini App URL на https://ИМЯ.onrender.com.
 7. Отправь боту /start.
@@ -26,7 +26,7 @@ FastAPI обслуживает Mini App, а aiogram запускает polling �
 - Бесплатная файловая система Render эфемерная: SQLite может сброситься при redeploy/restart. Для постоянных заказов добавь Persistent Disk и задай DATABASE_PATH=/var/data/vpnrobot.sqlite3 либо подключи PostgreSQL.
 - VPN provisioning пока заглушка: после ручного подтверждения заказа выдаётся DEMO-ключ, не рабочая VPN-конфигурация. Подключи свой VPN control plane в app/bot.py.
 - Webhook endpoints только сохраняют входящие события. Они НЕ активируют заказ автоматически. Перед автоматической выдачей реализуй официальную проверку подписи webhook, сверку invoice ID, payload, суммы, валюты и статуса через API провайдера.
-- xRocket invoice amount передаётся в выбранной валюте. Для корректного расчёта TON/USDT нужно задать тариф/курс в соответствующей валюте, а не считать рубли эквивалентом криптовалюты.
+- Для xRocket задаются TON_RUB_RATE и USDT_RUB_RATE — курс в рублях за 1 монету. Установи актуальные значения перед включением оплаты, обновляй курс вручную; без курса создание счёта блокируется.
 - Ежедневные и ежемесячные чаевые пока являются разовыми заказами; автосписаний нет.
 - Продажа цифровых услуг внутри Telegram может подпадать под требование Telegram Stars. Проверь актуальные правила Telegram и не включай несовместимые способы оплаты в Telegram checkout.
 
