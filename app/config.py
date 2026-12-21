@@ -9,7 +9,6 @@ CRYPTOPAY_TOKEN=os.getenv("CRYPTOPAY_TOKEN","").strip()
 XROCKET_TOKEN=os.getenv("XROCKET_TOKEN","").strip()
 TON_RUB_RATE=float(os.getenv("TON_RUB_RATE","0"))
 USDT_RUB_RATE=float(os.getenv("USDT_RUB_RATE","0"))
-RUB_DEMO=os.getenv("RUB_DEMO","true").lower()=="true"
 DATABASE_PATH=os.getenv("DATABASE_PATH","vpnrobot.sqlite3")
 COURSES={"basic":{"title":"Обычный курс","rub":15000},"curator":{"title":"Курс с куратором","rub":45000},"all_inclusive":{"title":"Курс «Всё включено»","rub":70000}}
 
