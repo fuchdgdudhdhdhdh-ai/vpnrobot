@@ -18,6 +18,7 @@ def init_db():
         CREATE TABLE IF NOT EXISTS users(user_id INTEGER PRIMARY KEY,username TEXT,first_name TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
         CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY AUTOINCREMENT,user_id INTEGER NOT NULL,kind TEXT NOT NULL,item TEXT NOT NULL,amount REAL NOT NULL,currency TEXT NOT NULL,provider TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'pending',invoice_id TEXT,pay_url TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP,paid_at TEXT);
         CREATE TABLE IF NOT EXISTS subscriptions(id INTEGER PRIMARY KEY AUTOINCREMENT,user_id INTEGER NOT NULL,plan TEXT NOT NULL,expires_at TEXT NOT NULL,access_key TEXT NOT NULL,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+        CREATE TABLE IF NOT EXISTS course_purchases(id INTEGER PRIMARY KEY AUTOINCREMENT,order_id INTEGER NOT NULL UNIQUE,user_id INTEGER NOT NULL,course_key TEXT NOT NULL,course_title TEXT NOT NULL,created_at TEXT DEFAULT CURRENT_TIMESTAMP,delivery_status TEXT NOT NULL DEFAULT 'awaiting_delivery');
         CREATE TABLE IF NOT EXISTS webhook_events(id INTEGER PRIMARY KEY AUTOINCREMENT,provider TEXT NOT NULL,body TEXT NOT NULL,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
         """)
 
@@ -47,3 +48,10 @@ def statistics():
         return (c.execute("SELECT COUNT(*) FROM users").fetchone()[0],c.execute("SELECT COUNT(*) FROM orders").fetchone()[0],c.execute("SELECT COUNT(*) FROM orders WHERE status='paid'").fetchone()[0],c.execute("SELECT COALESCE(SUM(amount),0) FROM orders WHERE status='paid'").fetchone()[0])
 def log_webhook(provider,body):
     with connection() as c: c.execute("INSERT INTO webhook_events(provider,body) VALUES(?,?)",(provider,body))
+
+def create_course_purchase(order_id,user_id,course_key,course_title):
+    with connection() as c:
+        c.execute("INSERT OR IGNORE INTO course_purchases(order_id,user_id,course_key,course_title) VALUES(?,?,?,?)",(order_id,user_id,course_key,course_title))
+def get_course_purchases(user_id):
+    with connection() as c:
+        return c.execute("SELECT * FROM course_purchases WHERE user_id=? ORDER BY id DESC",(user_id,)).fetchall()
