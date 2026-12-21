@@ -48,7 +48,7 @@ async def miniapp_action(request:Request):
         course_key=payload.get("course") or payload.get("plan")
         if course_key not in COURSES: raise HTTPException(400,"Unknown course")
         course=COURSES[course_key]
-        oid=create_order(uid,"course",course_key,course["rub"],"RUB","pending")
+        oid=create_order(uid,"course",course_key,course["rub"],"RUB","telegram_stars")
         await telegram_bot.send_message(uid,f"🎓 <b>{course['title']}</b> — ровно {course['rub']:,} ₽\n\nВыбери способ оплаты курса:".replace(",", " "),reply_markup=payment_kb(oid),parse_mode="HTML")
         return {"ok":True,"message":"Заказ курса отправлен в чат с ботом"}
     if action=="tip":
