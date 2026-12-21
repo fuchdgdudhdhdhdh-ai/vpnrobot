@@ -11,4 +11,4 @@ TON_RUB_RATE=float(os.getenv("TON_RUB_RATE","0"))
 USDT_RUB_RATE=float(os.getenv("USDT_RUB_RATE","0"))
 RUB_DEMO=os.getenv("RUB_DEMO","true").lower()=="true"
 DATABASE_PATH=os.getenv("DATABASE_PATH","vpnrobot.sqlite3")
-PLANS={"day":{"title":"1 день","days":1,"rub":50},"week":{"title":"7 дней","days":7,"rub":100},"month":{"title":"30 дней","days":30,"rub":200}}
+COURSES={"basic":{"title":"Обычный курс","rub":15000},"curator":{"title":"Курс с куратором","rub":45000},"all_inclusive":{"title":"Курс «Всё включено»","rub":70000}}
