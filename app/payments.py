@@ -1,5 +1,5 @@
 import httpx
-from .config import CRYPTOPAY_TOKEN,XROCKET_TOKEN
+from .config import CRYPTOPAY_TOKEN,XROCKET_TOKEN,TON_RUB_RATE,USDT_RUB_RATE
 
 class PaymentError(RuntimeError): pass
 
@@ -13,9 +13,12 @@ async def create_cryptopay_invoice(order_id:int,amount_rub:float,description:str
     result=data["result"]
     return str(result["invoice_id"]),result.get("bot_invoice_url") or result.get("pay_url")
 
-async def create_xrocket_invoice(order_id:int,amount:float,currency:str,description:str):
+async def create_xrocket_invoice(order_id:int,amount_rub:float,currency:str,description:str):
     if not XROCKET_TOKEN: raise PaymentError("Не настроен XROCKET_TOKEN в Render Environment.")
-    payload={"priceAmount":str(amount),"priceCurrency":currency,"description":description[:255],"numPayments":1,"clientInvoiceId":str(order_id)}
+    rate={"TON":TON_RUB_RATE,"USDT":USDT_RUB_RATE}.get(currency,0)
+    if rate<=0: raise PaymentError(f"Укажи {currency}_RUB_RATE в Render Environment (курс RUB за 1 {currency}).")
+    amount_crypto=amount_rub/rate
+    payload={"priceAmount":f"{amount_crypto:.6f}","priceCurrency":currency,"description":description[:255],"numPayments":1,"clientInvoiceId":str(order_id)}
     async with httpx.AsyncClient(timeout=20) as client:
         response=await client.post("https://pay.api.xrocket.exchange/api/v1/invoices",json=payload,headers={"Authorization":f"Bearer {XROCKET_TOKEN}","Content-Type":"application/json"})
     data=response.json()
