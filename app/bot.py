@@ -194,7 +194,8 @@ async def course_delivered(c:CallbackQuery):
     set_course_delivery_status(oid,"delivered")
     await replace_message(c,f"По заказу #{oid} отмечено: материалы отправлены.")
     await c.answer("Статус обновлён")
-\n@dp.message(Command("admin"))
+
+@dp.message(Command("admin"))
 async def admin(m:Message):
     if m.from_user.id not in ADMIN_IDS: return await m.answer("⛔ Нет доступа.")
     await m.answer("🛠 <b>Админ-панель</b>",reply_markup=kb([
