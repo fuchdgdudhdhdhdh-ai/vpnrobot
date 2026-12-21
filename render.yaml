@@ -21,3 +21,7 @@ services:
         sync: false
       - key: RUB_DEMO
         value: "true"
+      - key: TON_RUB_RATE
+        sync: false
+      - key: USDT_RUB_RATE
+        sync: false
