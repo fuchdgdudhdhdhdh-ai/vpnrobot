@@ -26,7 +26,7 @@ def save_user(u):
         c.execute("INSERT INTO users(user_id,username,first_name) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET username=excluded.username,first_name=excluded.first_name",(u.id,u.username,u.first_name))
 def create_order(user_id,kind,item,amount,currency,provider):
     with connection() as c:
-        cur=c.execute("INSERT INTO orders(user_id,kind,item,amount,currency,provider) VALUES(?,?,?,?,?,?,?)",(user_id,kind,item,amount,currency,provider))
+        cur=c.execute("INSERT INTO orders(user_id,kind,item,amount,currency,provider) VALUES(?,?,?,?,?,?)",(user_id,kind,item,amount,currency,provider))
         return cur.lastrowid
 def get_order(order_id):
     with connection() as c: return c.execute("SELECT * FROM orders WHERE id=?",(order_id,)).fetchone()
