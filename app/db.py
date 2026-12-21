@@ -55,3 +55,7 @@ def create_course_purchase(order_id,user_id,course_key,course_title):
 def get_course_purchases(user_id):
     with connection() as c:
         return c.execute("SELECT * FROM course_purchases WHERE user_id=? ORDER BY id DESC",(user_id,)).fetchall()
+
+def set_course_delivery_status(order_id,status):
+    with connection() as c:
+        c.execute("UPDATE course_purchases SET delivery_status=? WHERE order_id=?",(status,order_id))
