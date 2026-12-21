@@ -10,13 +10,14 @@
 <button class="plan" data-plan="week" onclick="choose(this)"><div class="plan-name">⚡ Неделя</div><div class="price">100 ₽</div><div class="small">7 дней</div></button>
 <button class="plan" data-plan="month" onclick="choose(this)"><div class="plan-name">👑 Месяц</div><div class="price">200 ₽</div><div class="small">30 дней</div></button></div>
 <div class="perks"><div class="perk"><span class="ico">🔒</span><span>Защищённое подключение</span></div><div class="perk"><span class="ico">⚡</span><span>Быстрое оформление заказа</span></div><div class="perk"><span class="ico">💬</span><span>Поддержка через Telegram</span></div></div>
-<button class="primary" onclick="buy()">Перейти к оплате →</button><div id="status" class="status"></div>
-<div class="actions"><button class="secondary" onclick="tip()">💜 Чаевые</button><button class="secondary" onclick="mySubs()">👤 Мои подписки</button></div>
-<p class="foot">RUB сейчас доступен как демонстрационная заглушка. Криптосчета создаются через подключённые платёжные API. Доступ не активируется до подтверждения оплаты администратором. DEMO-ключи не являются рабочими VPN-конфигурациями.</p>
+<button class="primary" onclick="buy()">Перейти к оплате подписки →</button><div id="status" class="status"></div>
+<div class="actions"><button class="secondary" onclick="tip()">💜 Чаевые разработчику</button><button class="secondary" onclick="mySubs()">👤 Мои подписки</button></div>
+<p class="foot">Цена подписки фиксирована: 50 ₽ / 100 ₽ / 200 ₽. Чаевые — отдельный добровольный платёж на выбранную тобой сумму. RUB-оплата пока не подключена; её кнопка покажет уведомление «уже скоро». Доступ не активируется до подтверждения оплаты администратором. DEMO-ключи не являются рабочими VPN-конфигурациями.</p>
 </main><script>
 const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();let selected="day";
 function choose(el){document.querySelectorAll(".plan").forEach(x=>x.classList.remove("active"));el.classList.add("active");selected=el.dataset.plan;tg?.HapticFeedback?.selectionChanged()}
-function buy(){if(!tg?.sendData){document.getElementById("status").textContent="Открой Mini App через Telegram-бота.";return}tg.sendData(JSON.stringify({action:"buy",plan:selected}));document.getElementById("status").textContent="Заказ отправлен. Вернись в чат и выбери способ оплаты."}
-function tip(){document.getElementById("status").textContent="Открой «Чаевые разработчику» в главном меню бота."}
-function mySubs(){document.getElementById("status").textContent="Открой «Мои подписки» в главном меню бота."}
+function send(payload){if(!tg?.sendData){document.getElementById("status").textContent="Открой Mini App через Telegram-бота.";return}tg.sendData(JSON.stringify(payload))}
+function buy(){send({action:"buy",plan:selected})}
+function tip(){send({action:"tips"})}
+function mySubs(){send({action:"my_subs"})}
 </script></body></html>
