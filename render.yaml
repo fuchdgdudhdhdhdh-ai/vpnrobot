@@ -15,6 +15,12 @@ services:
         sync: false
       - key: PUBLIC_BASE_URL
         sync: false
+      - key: COURSE_BASIC_STARS
+        sync: false
+      - key: COURSE_CURATOR_STARS
+        sync: false
+      - key: COURSE_ALL_INCLUSIVE_STARS
+        sync: false
       - key: CRYPTOPAY_TOKEN
         sync: false
       - key: XROCKET_TOKEN
