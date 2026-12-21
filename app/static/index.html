@@ -14,10 +14,41 @@
 <div class="actions"><button class="secondary" onclick="tip()">💜 Чаевые разработчику</button><button class="secondary" onclick="mySubs()">👤 Мои подписки</button></div>
 <p class="foot">Цена подписки фиксирована: 50 ₽ / 100 ₽ / 200 ₽. Чаевые — отдельный добровольный платёж на выбранную тобой сумму. RUB-оплата пока не подключена; её кнопка покажет уведомление «уже скоро». Доступ не активируется до подтверждения оплаты администратором. DEMO-ключи не являются рабочими VPN-конфигурациями.</p>
 </main><script>
-const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();let selected="day";
-function choose(el){document.querySelectorAll(".plan").forEach(x=>x.classList.remove("active"));el.classList.add("active");selected=el.dataset.plan;tg?.HapticFeedback?.selectionChanged()}
-function send(payload){if(!tg?.sendData){document.getElementById("status").textContent="Открой Mini App через Telegram-бота.";return}tg.sendData(JSON.stringify(payload))}
-function buy(){send({action:"buy",plan:selected})}
-function tip(){send({action:"tips"})}
-function mySubs(){send({action:"my_subs"})}
+const tg=window.Telegram?.WebApp;
+tg?.ready();tg?.expand();
+let selected="day";
+const statusEl=()=>document.getElementById("status");
+function status(message){statusEl().textContent=message}
+function choose(el){
+ document.querySelectorAll(".plan").forEach(x=>x.classList.remove("active"));
+ el.classList.add("active");selected=el.dataset.plan;
+ tg?.HapticFeedback?.selectionChanged();
+}
+async function api(payload){
+ if(!tg?.initData){status("Открой Mini App через кнопку в Telegram-боте.");return}
+ status("Обрабатываю запрос…");
+ try{
+  const response=await fetch("/api/action",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...payload,initData:tg.initData})});
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.detail||"Не удалось выполнить действие");
+  status(data.message||"Готово. Проверь чат с ботом.");
+  tg?.HapticFeedback?.notificationOccurred("success");
+ }catch(error){status(error.message||"Ошибка соединения");tg?.HapticFeedback?.notificationOccurred("error")}
+}
+function buy(){api({action:"buy",plan:selected})}
+async function tip(){
+ const mode=window.prompt("Выбери формат чаевых: once — разовые, daily — ежедневные, monthly — ежемесячные","once");
+ if(!mode)return;
+ if(mode==="daily"||mode==="monthly"){
+  alert("Ежедневные и ежемесячные чаевые временно недоступны: ведутся технические работы над платёжной системой в RUB.");
+  return;
+ }
+ if(mode!=="once"){alert("Доступны разовые чаевые. Для выбора введи once.");return}
+ const raw=window.prompt("Введи сумму разовых чаевых в RUB (от 1 до 100 000):");
+ if(raw===null)return;
+ const amount=Number(raw.replace(",","."));
+ if(!Number.isFinite(amount)||amount<1||amount>100000){alert("Сумма должна быть от 1 до 100 000 ₽.");return}
+ await api({action:"tip",mode:"once",amount});
+}
+function mySubs(){api({action:"my_subs"})}
 </script></body></html>
