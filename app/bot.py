@@ -3,7 +3,7 @@ from aiogram import Bot,Dispatcher,F
 from aiogram.filters import CommandStart,Command
 from aiogram.types import Message,CallbackQuery,InlineKeyboardMarkup,InlineKeyboardButton,WebAppInfo,LabeledPrice
 from .config import BOT_TOKEN,ADMIN_IDS,PUBLIC_BASE_URL,COURSES,COURSE_STARS
-from .db import save_user,create_order,get_order,set_invoice,set_status,create_course_purchase,get_course_purchases,recent_orders,recent_users,statistics
+from .db import save_user,create_order,get_order,set_invoice,set_status,create_course_purchase,get_course_purchases,set_course_delivery_status,recent_orders,recent_users,statistics
 from .payments import create_cryptopay_invoice,create_xrocket_invoice
 
 bot=Bot(BOT_TOKEN) if BOT_TOKEN else None
@@ -60,7 +60,7 @@ async def complete_course(order_id,order):
     create_course_purchase(order_id,order["user_id"],order["item"],course["title"])
     await bot.send_message(order["user_id"],f"✅ Оплата курса «{course['title']}» подтверждена!\n\nПокупка записана. Материалы и инструкции по доступу будут отправлены администратором отдельным сообщением.")
     for admin_id in ADMIN_IDS:
-        await bot.send_message(admin_id,f"🎓 Новая оплаченная покупка: {course['title']}\nПользователь: {order['user_id']}\nЗаказ: #{order_id}\nОтправь покупателю материалы курса.")
+        await bot.send_message(admin_id,f"🎓 Новая оплаченная покупка: {course['title']}\nПользователь: {order['user_id']}\nЗаказ: #{order_id}\nОтправь покупателю материалы курса, затем отметь отправку.",reply_markup=kb([[InlineKeyboardButton(text="📨 Материалы отправлены",callback_data=f"course_delivered:{order_id}")]]))
 
 @dp.message(CommandStart())
 async def start(m:Message):
@@ -186,7 +186,15 @@ async def xrocket(c:CallbackQuery):
 @dp.callback_query(F.data=="my_courses")
 async def my_courses(c:CallbackQuery):
     await replace_message(c,courses_text(c.from_user.id),parse_mode="HTML"); await c.answer()
-@dp.message(Command("admin"))
+
+@dp.callback_query(F.data.startswith("course_delivered:"))
+async def course_delivered(c:CallbackQuery):
+    if c.from_user.id not in ADMIN_IDS: return await c.answer("Нет доступа",show_alert=True)
+    oid=int(c.data.split(":")[1])
+    set_course_delivery_status(oid,"delivered")
+    await replace_message(c,f"По заказу #{oid} отмечено: материалы отправлены.")
+    await c.answer("Статус обновлён")
+\n@dp.message(Command("admin"))
 async def admin(m:Message):
     if m.from_user.id not in ADMIN_IDS: return await m.answer("⛔ Нет доступа.")
     await m.answer("🛠 <b>Админ-панель</b>",reply_markup=kb([
